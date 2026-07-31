@@ -4,7 +4,7 @@
 //   wszystko inne    -> serwuje pliki statyczne z folderu /public (przez binding env.ASSETS)
 
 const SOURCES = [
-  { id: "myapple", name: "MyApple.pl", homepage: "https://myapple.pl/", feed: "https://myapple.pl/feed", color: "#8E8E93" },
+  { id: "myapple", name: "MyApple.pl", homepage: "https://myapple.pl/", feed: "https://myapple.pl/news_posts.atom", color: "#8E8E93" },
   { id: "tabletowo", name: "Tabletowo", homepage: "https://www.tabletowo.pl/", feed: "https://www.tabletowo.pl/feed", color: "#0071E3" },
   { id: "bankier", name: "Bankier.pl", homepage: "https://www.bankier.pl/", feed: "https://www.bankier.pl/rss/wiadomosci.xml", color: "#1F8A4C" },
   { id: "spidersweb", name: "Spider's Web", homepage: "https://spidersweb.pl/", feed: "https://spidersweb.pl/api/post/feed/feed-gn", color: "#111111" },
