@@ -1,7 +1,7 @@
-// Cloudflare Pages Function
-// Odpowiada na GET /api/news
-// Pobiera kanały RSS z listy portali, parsuje je po stronie serwera (brak problemu z CORS)
-// i zwraca gotowy JSON pogrupowany wg portalu. 
+// Cloudflare Worker (nowy model: Workers + Static Assets)
+// Obsługuje:
+//   GET /api/news   -> pobiera i parsuje kanały RSS, zwraca JSON
+//   wszystko inne    -> serwuje pliki statyczne z folderu /public (przez binding env.ASSETS)
 
 const SOURCES = [
   { id: "myapple", name: "MyApple.pl", homepage: "https://myapple.pl/", feed: "https://myapple.pl/feed", color: "#8E8E93" },
@@ -50,16 +50,12 @@ function matchAttr(block, tag, attr) {
 }
 
 function findImage(block) {
-  // enclosure url="..." type="image/..."
   let url = matchAttr(block, "enclosure", "url");
   if (url) return url;
-  // media:content url="..."
   url = matchAttr(block, "media:content", "url");
   if (url) return url;
-  // media:thumbnail url="..."
   url = matchAttr(block, "media:thumbnail", "url");
   if (url) return url;
-  // pierwszy <img src="..."> w treści (description / content:encoded)
   const imgMatch = block.match(/<img[^>]+src=["']([^"']+)["']/i);
   if (imgMatch) return imgMatch[1];
   return null;
@@ -67,9 +63,7 @@ function findImage(block) {
 
 function parseFeed(xml) {
   const items = [];
-  // RSS 2.0: <item>...</item>
   const itemBlocks = xml.match(/<item[\s\S]*?<\/item>/gi) || [];
-  // Atom: <entry>...</entry>
   const entryBlocks = xml.match(/<entry[\s\S]*?<\/entry>/gi) || [];
   const blocks = itemBlocks.length ? itemBlocks : entryBlocks;
 
@@ -79,7 +73,6 @@ function parseFeed(xml) {
     if (!link) {
       link = matchAttr(block, "link", "href");
     } else if (link.includes("<")) {
-      // czasem <link> zawiera atrybut href zamiast tekstu (Atom w formie RSS-podobnej)
       link = matchAttr(block, "link", "href") || stripTags(link);
     }
     link = decodeEntities(link).trim();
@@ -111,7 +104,6 @@ function parseFeed(xml) {
     }
   }
 
-  // sortuj od najnowszych (jeśli mamy daty)
   items.sort((a, b) => {
     if (!a.pubDate) return 1;
     if (!b.pubDate) return -1;
@@ -139,8 +131,8 @@ async function fetchSource(source) {
   }
 }
 
-export async function onRequestGet(context) {
-  const cacheKey = new Request(context.request.url, context.request);
+async function handleNewsApi(request) {
+  const cacheKey = new Request(request.url, request);
   const cache = caches.default;
   const cached = await cache.match(cacheKey);
   if (cached) return cached;
@@ -159,6 +151,20 @@ export async function onRequestGet(context) {
     },
   });
 
-  context.waitUntil(cache.put(cacheKey, response.clone()));
   return response;
 }
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+
+    if (url.pathname === "/api/news") {
+      const response = await handleNewsApi(request);
+      ctx.waitUntil(caches.default.put(new Request(request.url, request), response.clone()));
+      return response;
+    }
+
+    // Wszystko inne serwujemy jako pliki statyczne z /public
+    return env.ASSETS.fetch(request);
+  },
+};
