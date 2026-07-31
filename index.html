@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Informacje ze świata technologii</title>
+<style>
+  :root {
+    --bg: #f5f5f7;
+    --card: #ffffff;
+    --text: #1d1d1f;
+    --text-secondary: #6e6e73;
+    --divider: #e5e5e7;
+    --accent: #0071e3;
+    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    --radius: 18px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: inherit; text-decoration: none; }
+
+  /* --- Pasek górny w stylu okna macOS --- */
+  .titlebar {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    background: rgba(245, 245, 247, 0.78);
+    border-bottom: 1px solid var(--divider);
+  }
+
+  .titlebar-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .traffic-lights {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .traffic-lights span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .tl-red { background: #ff5f57; }
+  .tl-yellow { background: #febc2e; }
+  .tl-green { background: #28c840; }
+
+  .title-group {
+    flex: 1;
+    min-width: 0;
+  }
+  .title-group h1 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .title-group .subtitle {
+    margin: 1px 0 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .refresh-btn {
+    border: 1px solid var(--divider);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 980px;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+    flex-shrink: 0;
+  }
+  .refresh-btn:hover { background: #ececee; }
+  .refresh-btn:active { transform: scale(0.96); }
+  .refresh-btn:disabled { opacity: 0.5; cursor: default; }
+
+  /* --- Hero --- */
+  .hero {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 40px 24px 8px;
+  }
+  .hero h2 {
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+  }
+  .hero p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 15px;
+  }
+
+  /* --- Siatka kolumn --- */
+  .board {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 24px 24px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .column {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    min-height: 120px;
+  }
+
+  .column-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 2px 4px 12px;
+    border-bottom: 1px solid var(--divider);
+    margin-bottom: 10px;
+  }
+
+  .favicon {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    flex-shrink: 0;
+    background: #f0f0f2;
+  }
+
+  .column-header .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .column-header h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .column-header .visit {
+    font-size: 11px;
+    color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+
+  .item {
+    display: flex;
+    gap: 10px;
+    padding: 9px 4px;
+    border-radius: 10px;
+    transition: background 0.12s ease;
+  }
+  .item:hover { background: #f5f5f7; }
+
+  .item-thumb {
+    width: 56px;
+    height: 56px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #ececee;
+  }
+
+  .item-body { min-width: 0; flex: 1; }
+
+  .item-title {
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .item:hover .item-title { color: var(--accent); }
+
+  .item-time {
+    margin-top: 4px;
+    font-size: 11.5px;
+    color: var(--text-secondary);
+  }
+
+  .empty-msg, .error-msg {
+    font-size: 12.5px;
+    color: var(--text-secondary);
+    padding: 8px 4px;
+  }
+
+  .skeleton {
+    background: linear-gradient(90deg, #eee 25%, #f5f5f5 37%, #eee 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+    border-radius: 8px;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
+
+  footer {
+    text-align: center;
+    padding: 0 24px 48px;
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .skeleton { animation: none; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="titlebar">
+    <div class="titlebar-inner">
+      <div class="traffic-lights">
+        <span class="tl-red"></span>
+        <span class="tl-yellow"></span>
+        <span class="tl-green"></span>
+      </div>
+      <div class="title-group">
+        <h1>Informacje ze świata technologii</h1>
+        <p class="subtitle" id="lastUpdated">Ładowanie…</p>
+      </div>
+      <button class="refresh-btn" id="refreshBtn">Odśwież</button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <h2>Twój dashboard</h2>
+    <p>Najnowsze newsy z ulubionych portali technologicznych i finansowych — w jednym miejscu.</p>
+  </div>
+
+  <div class="board" id="board">
+    <!-- kolumny renderowane przez JS -->
+  </div>
+
+  <footer>Dane pobierane z publicznych kanałów RSS. Kliknięcie w news przenosi do oryginalnego artykułu.</footer>
+
+<script>
+  const board = document.getElementById("board");
+  const lastUpdated = document.getElementById("lastUpdated");
+  const refreshBtn = document.getElementById("refreshBtn");
+
+  function timeAgo(iso) {
+    if (!iso) return "";
+    const diffMs = Date.now() - new Date(iso).getTime();
+    const min = Math.floor(diffMs / 60000);
+    if (min < 1) return "przed chwilą";
+    if (min < 60) return `${min} min temu`;
+    const h = Math.floor(min / 60);
+    if (h < 24) return `${h} godz. temu`;
+    const d = Math.floor(h / 24);
+    return `${d} dni temu`;
+  }
+
+  function faviconUrl(homepage) {
+    try {
+      const domain = new URL(homepage).hostname;
+      return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
+    } catch { return ""; }
+  }
+
+  function renderSkeleton() {
+    board.innerHTML = "";
+    for (let i = 0; i < 10; i++) {
+      const col = document.createElement("div");
+      col.className = "column";
+      col.innerHTML = `
+        <div class="column-header"><div class="skeleton" style="width:100%;height:20px;"></div></div>
+        ${[1,2,3].map(() => `<div style="display:flex;gap:10px;padding:9px 4px;">
+          <div class="skeleton" style="width:56px;height:56px;"></div>
+          <div style="flex:1;"><div class="skeleton" style="width:100%;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:60%;height:14px;"></div></div>
+        </div>`).join("")}
+      `;
+      board.appendChild(col);
+    }
+  }
+
+  function renderBoard(data) {
+    board.innerHTML = "";
+    data.sources.forEach(source => {
+      const col = document.createElement("div");
+      col.className = "column";
+
+      const header = document.createElement("div");
+      header.className = "column-header";
+      header.innerHTML = `
+        <img class="favicon" src="${faviconUrl(source.homepage)}" alt="" loading="lazy" />
+        <span class="dot" style="background:${source.color}"></span>
+        <h3>${source.name}</h3>
+        <a class="visit" href="${source.homepage}" target="_blank" rel="noopener">Odwiedź</a>
+      `;
+      col.appendChild(header);
+
+      if (!source.ok || !source.items || source.items.length === 0) {
+        const msg = document.createElement("div");
+        msg.className = source.ok ? "empty-msg" : "error-msg";
+        msg.textContent = source.ok
+          ? "Brak newsów do wyświetlenia."
+          : "Nie udało się pobrać danych z tego portalu.";
+        col.appendChild(msg);
+      } else {
+        source.items.forEach(item => {
+          const a = document.createElement("a");
+          a.className = "item";
+          a.href = item.link;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.innerHTML = `
+            ${item.image ? `<img class="item-thumb" src="${item.image}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
+            <div class="item-body">
+              <div class="item-title">${item.title}</div>
+              <div class="item-time">${timeAgo(item.pubDate)}</div>
+            </div>
+          `;
+          col.appendChild(a);
+        });
+      }
+
+      board.appendChild(col);
+    });
+  }
+
+  async function loadNews() {
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "Ładowanie…";
+    renderSkeleton();
+    try {
+      const res = await fetch("/api/news");
+      const data = await res.json();
+      renderBoard(data);
+      lastUpdated.textContent = "Zaktualizowano " + timeAgo(data.generatedAt);
+    } catch (err) {
+      lastUpdated.textContent = "Nie udało się załadować newsów.";
+      board.innerHTML = `<div class="error-msg" style="grid-column:1/-1;">Wystąpił błąd podczas ładowania danych. Spróbuj odświeżyć stronę.</div>`;
+    } finally {
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "Odśwież";
+    }
+  }
+
+  refreshBtn.addEventListener("click", loadNews);
+  loadNews();
+</script>
+</body>
+</html>
