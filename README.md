@@ -1,40 +1,37 @@
-# Informacje ze świata technologii — instrukcja wdrożenia (Workers + Static Assets)
+# Informacje ze świata technologii — wersja 3 (nowy wygląd)
 
-Cloudflare od pewnego czasu domyślnie zakłada nowe projekty jako **Workers** (z tzw. Static Assets), a nie jako klasyczne "Pages". Dlatego struktura projektu wygląda teraz inaczej niż poprzednio — folder `functions/` nie jest już potrzebny.
+## Co się zmieniło
+- **Nowy wygląd**: jaśniejsze, bardziej "macOS Sonoma/Sequoia" tło z delikatnym kolorowym gradientem, szklane (frosted) karty, odświeżony pasek górny z polem wyszukiwania i przyciskiem odświeżania zamiast dużego tekstu "Twój dashboard".
+- **Pasek "Na czasie"**: przewijany poziomo pasek z kilkoma najświeższymi newsami zebranymi ze wszystkich portali naraz.
+- **Filtry portali**: klikalne „chipy" pod paskiem „Na czasie" — kliknij nazwę portalu, żeby pokazać tylko jego newsy; kliknij ponownie (albo „Wszystkie"), żeby wrócić do widoku pełnego.
+- **Wyszukiwarka**: pole w górnym pasku filtruje newsy na żywo po tytule, we wszystkich kolumnach jednocześnie.
+- **Odwiedzone newsy**: kliknięte artykuły są zapamiętywane w przeglądarce (localStorage) i later wyświetlane w przygaszonym kolorze, żeby łatwiej odróżnić to, co już czytałeś.
+- **Odświeżanie**: działa dokładnie tak jak wcześniej — dane z RSS są cache'owane po stronie Workera na 15 minut, przycisk odświeżania pobiera je ponownie.
 
-## Struktura projektu
+## Naprawione źródła
+- **MyApple.pl** — portal przeszedł redesign, stary adres `/news_posts.atom` przestał działać. Nowy, potwierdzony adres to `https://myapple.pl/posts/rodzaj/news/feed`.
+- **Tablety.pl** — zostawiłem standardowy `/feed`, ale dodałem mechanizm, który **automatycznie próbuje kilku adresów** dla jednego portalu, jeśli pierwszy zawiedzie (np. gdy portal czasowo blokuje zapytania albo zmienia adres kanału). To samo zabezpieczenie dodałem teraz do wszystkich portali, więc podobne problemy w przyszłości powinny się naprawiać same, bez mojej interwencji — a jeśli żaden z adresów nie zadziała, zobaczysz to samo co dotąd: komunikat "Nie udało się pobrać danych z tego portalu" przy tej jednej kolumnie.
+
+## Struktura projektu (bez zmian względem poprzedniej wersji)
 ```
 newsproject/
 ├── public/
-│   └── index.html        ← strona, którą widzisz w przeglądarce
+│   └── index.html        ← cały nowy wygląd strony
 ├── src/
-│   └── index.js           ← Worker: obsługuje /api/news i serwuje resztę jako pliki statyczne
-├── wrangler.jsonc          ← konfiguracja Cloudflare (nazwa projektu, katalog z plikami)
+│   └── index.js           ← pobieranie/parsowanie RSS + serwowanie strony
+├── wrangler.jsonc          ← konfiguracja (bez zmian)
 └── README.md
 ```
 
-## Co zrobić w Twoim repozytorium GitHub
-1. **Usuń** stary folder `functions/` (jeśli go wgrałeś) — nie jest już używany.
-2. Wgraj/podmień pliki na powyższą strukturę: `public/index.html`, `src/index.js`, `wrangler.jsonc`.
-3. Zacommituj i wypchnij zmiany (`git add . && git commit -m "Nowa struktura Workers" && git push`), albo wgraj pliki bezpośrednio przez interfejs GitHub, jeśli nie korzystasz z gita lokalnie.
+Ponieważ struktura plików jest identyczna jak w działającej już wersji, **wystarczy podmienić zawartość trzech plików** (`public/index.html`, `src/index.js`, `README.md`) na GitHubie — nie trzeba nic przenosić ani zakładać od nowa. `wrangler.jsonc` możesz zostawić bez zmian (chyba że zmieniłeś nazwę projektu w Cloudflare).
 
-Cloudflare automatycznie wykryje push i uruchomi nowy build. Tym razem polecenie `npx wrangler deploy` (które już widziałeś w logach) znajdzie plik `wrangler.jsonc` i będzie wiedziało:
-- gdzie jest kod Workera (`src/index.js`),
-- gdzie są pliki statyczne (`public`),
-- jak nazywa się projekt (`moje-newsy` — musi się zgadzać z nazwą, pod jaką już go założyłeś na Cloudflare, inaczej powstanie nowy, osobny projekt).
-
-## Sprawdzenie nazwy projektu
-Twój adres to `moje-newsy.dkabartek.workers.dev`, więc nazwa projektu to `moje-newsy` — w pliku `wrangler.jsonc` już to ustawiłem. Jeśli Twój projekt w Cloudflare nazywa się inaczej, zmień wartość `"name"` w `wrangler.jsonc` tak, żeby dokładnie pasowała.
-
-## Po wdrożeniu
-Wejdź ponownie na `https://moje-newsy.dkabartek.workers.dev/` — powinna pojawić się strona z 10 kolumnami newsów.
-
-## Ważna uwaga o adresach RSS
-Dla większości portali użyłem standardowego adresu `/feed` (typowy dla WordPressa). Dla `bankier.pl` i `spidersweb.pl` mam potwierdzone, konkretne adresy. Jeśli po wdrożeniu któryś portal pokaże błąd pobierania — daj znać, sprawdzę dokładny adres RSS i podmienimy go w `src/index.js` (tablica `SOURCES` na górze pliku).
+## Jak podmienić pliki na GitHubie
+1. Wejdź w plik `public/index.html` w repozytorium → ikona ołówka (✏️) → zaznacz całość (Ctrl+A) → wklej nową treść → **Commit changes**.
+2. To samo dla `src/index.js`.
+3. Cloudflare automatycznie wykryje push i zbuduje nową wersję (1–2 minuty).
 
 ## Jak później coś zmienić
-- **Dodać/usunąć portal**: edytuj tablicę `SOURCES` na górze pliku `src/index.js`.
-- **Zmienić liczbę newsów na portal**: stała `ITEMS_PER_SOURCE` (obecnie 5).
-- **Zmienić częstotliwość odświeżania danych w cache**: stała `CACHE_TTL_SECONDS` (obecnie 900 = 15 minut).
-
-Każdy push do repozytorium automatycznie uruchomi nowe wdrożenie.
+- **Dodać/usunąć portal**: tablica `SOURCES` na górze `src/index.js`. Każdy portal może mieć teraz kilka adresów w polu `feeds: [...]` — pierwszy działający zostanie użyty.
+- **Liczba newsów na portal**: stała `ITEMS_PER_SOURCE` (nadal 5).
+- **Czas cache'owania**: stała `CACHE_TTL_SECONDS` (nadal 900 = 15 minut).
+- **Liczba newsów w pasku "Na czasie"**: w `public/index.html`, w funkcji `buildHighlights`, liczba `8` na końcu (`pool.slice(0, 8)`).
