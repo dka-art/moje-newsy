@@ -4,16 +4,28 @@
 //   wszystko inne    -> serwuje pliki statyczne z folderu /public (przez binding env.ASSETS)
 
 const SOURCES = [
-  { id: "myapple", name: "MyApple.pl", homepage: "https://myapple.pl/", feed: "https://myapple.pl/news_posts.atom", color: "#8E8E93" },
-  { id: "tabletowo", name: "Tabletowo", homepage: "https://www.tabletowo.pl/", feed: "https://www.tabletowo.pl/feed", color: "#0071E3" },
-  { id: "bankier", name: "Bankier.pl", homepage: "https://www.bankier.pl/", feed: "https://www.bankier.pl/rss/wiadomosci.xml", color: "#1F8A4C" },
-  { id: "spidersweb", name: "Spider's Web", homepage: "https://spidersweb.pl/", feed: "https://spidersweb.pl/api/post/feed/feed-gn", color: "#111111" },
-  { id: "tablety", name: "Tablety.pl", homepage: "https://www.tablety.pl/", feed: "https://www.tablety.pl/feed", color: "#FF9500" },
-  { id: "antyweb", name: "Antyweb", homepage: "https://antyweb.pl/", feed: "https://antyweb.pl/feed", color: "#E0393E" },
-  { id: "instalki", name: "Instalki.pl", homepage: "https://www.instalki.pl/", feed: "https://www.instalki.pl/feed", color: "#5856D6" },
-  { id: "thinkapple", name: "ThinkApple", homepage: "https://thinkapple.pl/", feed: "https://thinkapple.pl/feed", color: "#A2845E" },
-  { id: "dailyweb", name: "DailyWeb.pl", homepage: "https://dailyweb.pl/", feed: "https://dailyweb.pl/feed", color: "#FF2D55" },
-  { id: "gsmmaniak", name: "GSMmaniaK", homepage: "https://www.gsmmaniak.pl/", feed: "https://www.gsmmaniak.pl/feed", color: "#34C759" },
+  {
+    id: "myapple",
+    name: "MyApple.pl",
+    homepage: "https://myapple.pl/",
+    feeds: ["https://myapple.pl/posts/rodzaj/news/feed", "https://myapple.pl/news_posts.atom", "https://myapple.pl/feed"],
+    color: "#8E8E93",
+  },
+  { id: "tabletowo", name: "Tabletowo", homepage: "https://www.tabletowo.pl/", feeds: ["https://www.tabletowo.pl/feed"], color: "#0071E3" },
+  { id: "bankier", name: "Bankier.pl", homepage: "https://www.bankier.pl/", feeds: ["https://www.bankier.pl/rss/wiadomosci.xml"], color: "#1F8A4C" },
+  { id: "spidersweb", name: "Spider's Web", homepage: "https://spidersweb.pl/", feeds: ["https://spidersweb.pl/api/post/feed/feed-gn", "https://spidersweb.pl/feed"], color: "#111111" },
+  {
+    id: "tablety",
+    name: "Tablety.pl",
+    homepage: "https://www.tablety.pl/",
+    feeds: ["https://www.tablety.pl/feed", "https://www.tablety.pl/feed/rss2", "https://www.tablety.pl/aktualnosci/feed"],
+    color: "#FF9500",
+  },
+  { id: "antyweb", name: "Antyweb", homepage: "https://antyweb.pl/", feeds: ["https://antyweb.pl/feed"], color: "#E0393E" },
+  { id: "instalki", name: "Instalki.pl", homepage: "https://www.instalki.pl/", feeds: ["https://www.instalki.pl/feed"], color: "#5856D6" },
+  { id: "thinkapple", name: "ThinkApple", homepage: "https://thinkapple.pl/", feeds: ["https://thinkapple.pl/feed"], color: "#A2845E" },
+  { id: "dailyweb", name: "DailyWeb.pl", homepage: "https://dailyweb.pl/", feeds: ["https://dailyweb.pl/feed"], color: "#FF2D55" },
+  { id: "gsmmaniak", name: "GSMmaniaK", homepage: "https://www.gsmmaniak.pl/", feeds: ["https://www.gsmmaniak.pl/feed"], color: "#34C759" },
 ];
 
 const ITEMS_PER_SOURCE = 5;
@@ -113,22 +125,37 @@ function parseFeed(xml) {
   return items.slice(0, ITEMS_PER_SOURCE);
 }
 
+const FETCH_HEADERS = {
+  "User-Agent":
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+  Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*",
+  "Accept-Language": "pl-PL,pl;q=0.9,en;q=0.8",
+};
+
+async function tryFeed(feedUrl) {
+  const res = await fetch(feedUrl, {
+    headers: FETCH_HEADERS,
+    cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const xml = await res.text();
+  const items = parseFeed(xml);
+  if (!items.length) throw new Error("Pusty kanał");
+  return items;
+}
+
 async function fetchSource(source) {
-  try {
-    const res = await fetch(source.feed, {
-      headers: {
-        "User-Agent": "Mozilla/5.0 (compatible; PersonalNewsReader/1.0)",
-        Accept: "application/rss+xml, application/xml, text/xml, */*",
-      },
-      cf: { cacheTtl: CACHE_TTL_SECONDS, cacheEverything: true },
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const xml = await res.text();
-    const items = parseFeed(xml);
-    return { ...source, items, ok: true };
-  } catch (err) {
-    return { ...source, items: [], ok: false, error: String(err && err.message ? err.message : err) };
+  const candidates = source.feeds && source.feeds.length ? source.feeds : [source.feed];
+  let lastError = "Brak adresu RSS";
+  for (const feedUrl of candidates) {
+    try {
+      const items = await tryFeed(feedUrl);
+      return { ...source, items, ok: true, feedUsed: feedUrl };
+    } catch (err) {
+      lastError = String(err && err.message ? err.message : err);
+    }
   }
+  return { ...source, items: [], ok: false, error: lastError };
 }
 
 async function handleNewsApi(request) {
