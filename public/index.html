@@ -3,17 +3,25 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Informacje ze świata technologii</title>
+<title>Technologie — Twój przegląd</title>
 <style>
   :root {
-    --bg: #f5f5f7;
-    --card: #ffffff;
+    color-scheme: light;
+    --bg-base: #f6f6f8;
+    --surface: rgba(255, 255, 255, 0.70);
+    --surface-solid: #ffffff;
+    --surface-strong: rgba(255, 255, 255, 0.86);
     --text: #1d1d1f;
     --text-secondary: #6e6e73;
-    --divider: #e5e5e7;
-    --accent: #0071e3;
-    --shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
-    --radius: 18px;
+    --text-tertiary: #9a9a9e;
+    --divider: rgba(60, 60, 67, 0.12);
+    --accent: #0a84ff;
+    --accent-wash: rgba(10, 132, 255, 0.10);
+    --radius-lg: 22px;
+    --radius-md: 16px;
+    --radius-sm: 11px;
+    --shadow-card: 0 1px 1px rgba(0,0,0,0.03), 0 10px 28px -12px rgba(30,30,40,0.18);
+    --shadow-float: 0 2px 10px rgba(0,0,0,0.06), 0 16px 40px -16px rgba(20,20,30,0.22);
   }
 
   * { box-sizing: border-box; }
@@ -21,146 +29,276 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Helvetica, Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 
-  a { color: inherit; text-decoration: none; }
+  body {
+    min-height: 100vh;
+    background:
+      radial-gradient(900px 480px at 8% -8%, rgba(255, 149, 0, 0.14), transparent 60%),
+      radial-gradient(1000px 560px at 100% 0%, rgba(10, 132, 255, 0.14), transparent 55%),
+      radial-gradient(900px 620px at 50% 100%, rgba(175, 82, 222, 0.10), transparent 60%),
+      var(--bg-base);
+    background-attachment: fixed;
+  }
 
-  /* --- Pasek górny w stylu okna macOS --- */
-  .titlebar {
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; }
+
+  ::-webkit-scrollbar { height: 0; width: 0; }
+
+  /* ---------- Pasek sterowania (sticky) ---------- */
+  .control-bar {
     position: sticky;
     top: 0;
-    z-index: 10;
-    backdrop-filter: saturate(180%) blur(20px);
-    -webkit-backdrop-filter: saturate(180%) blur(20px);
-    background: rgba(245, 245, 247, 0.78);
+    z-index: 20;
+    padding: 14px 20px 10px;
+    backdrop-filter: saturate(180%) blur(22px);
+    -webkit-backdrop-filter: saturate(180%) blur(22px);
+    background: rgba(246, 246, 248, 0.72);
     border-bottom: 1px solid var(--divider);
   }
 
-  .titlebar-inner {
-    max-width: 1180px;
+  .control-row {
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 14px 24px;
     display: flex;
     align-items: center;
+    gap: 14px;
+  }
+
+  .app-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    background: linear-gradient(155deg, #3fa7ff 0%, #0a84ff 45%, #5e5ce6 100%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), 0 4px 10px -4px rgba(10,132,255,0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .app-icon svg { width: 20px; height: 20px; }
+
+  .wordmark { min-width: 0; }
+  .wordmark h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+  }
+  .wordmark .status {
+    margin: 0;
+    font-size: 11.5px;
+    color: var(--text-tertiary);
+  }
+
+  .search-wrap {
+    flex: 1;
+    max-width: 360px;
+    position: relative;
+    margin-left: auto;
+  }
+  .search-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 15px;
+    height: 15px;
+    opacity: 0.45;
+    pointer-events: none;
+  }
+  .search-wrap input {
+    width: 100%;
+    border: 1px solid var(--divider);
+    background: rgba(118, 118, 128, 0.07);
+    border-radius: 980px;
+    padding: 8px 14px 8px 34px;
+    font-size: 13.5px;
+    color: var(--text);
+    outline: none;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+  }
+  .search-wrap input:focus {
+    background: var(--surface-solid);
+    box-shadow: 0 0 0 4px var(--accent-wash);
+  }
+  .search-wrap input::placeholder { color: var(--text-tertiary); }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--divider);
+    background: var(--surface-solid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .icon-btn:hover { background: #ececee; }
+  .icon-btn:active { transform: scale(0.92); }
+  .icon-btn:disabled { opacity: 0.45; cursor: default; }
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.5s cubic-bezier(.3,.9,.4,1);
+  }
+  .icon-btn.spinning svg { animation: spin 0.9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ---------- Sekcje ogólne ---------- */
+  .page {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 22px 20px 70px;
+  }
+
+  .section-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin: 0 0 10px 2px;
+  }
+
+  /* ---------- Pasek "Na czasie" ---------- */
+  .highlights {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding: 2px 2px 6px;
+    margin: 0 0 22px;
+  }
+
+  .highlight-card {
+    scroll-snap-align: start;
+    flex: 0 0 auto;
+    width: 280px;
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    padding: 10px;
+    display: flex;
+    gap: 10px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .highlight-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-float);
+  }
+  .highlight-thumb {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+    flex-shrink: 0;
+    background: #e9e9ec;
+  }
+  .highlight-body { min-width: 0; display: flex; flex-direction: column; }
+  .highlight-source {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .highlight-source .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .highlight-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.32;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .highlight-card.visited .highlight-title { color: var(--text-tertiary); }
+
+  /* ---------- Chipy filtrów ---------- */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 13px 6px 10px;
+    border-radius: 980px;
+    border: 1px solid var(--divider);
+    background: var(--surface-solid);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .chip .dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+  .chip.active {
+    background: var(--text);
+    color: #fff;
+    border-color: var(--text);
+  }
+  .chip.active .dot { box-shadow: 0 0 0 2px rgba(255,255,255,0.35); }
+  .chip.reset.active { background: var(--accent); border-color: var(--accent); }
+
+  /* ---------- Siatka kolumn ---------- */
+  .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
     gap: 16px;
   }
 
-  .traffic-lights {
-    display: flex;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-  .traffic-lights span {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    display: inline-block;
-  }
-  .tl-red { background: #ff5f57; }
-  .tl-yellow { background: #febc2e; }
-  .tl-green { background: #28c840; }
-
-  .title-group {
-    flex: 1;
-    min-width: 0;
-  }
-  .title-group h1 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-  .title-group .subtitle {
-    margin: 1px 0 0;
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
-
-  .refresh-btn {
-    border: 1px solid var(--divider);
-    background: var(--card);
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 500;
-    padding: 7px 14px;
-    border-radius: 980px;
-    cursor: pointer;
-    transition: background 0.15s ease, transform 0.1s ease;
-    flex-shrink: 0;
-  }
-  .refresh-btn:hover { background: #ececee; }
-  .refresh-btn:active { transform: scale(0.96); }
-  .refresh-btn:disabled { opacity: 0.5; cursor: default; }
-
-  /* --- Hero --- */
-  .hero {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 40px 24px 8px;
-  }
-  .hero h2 {
-    font-size: 34px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin: 0 0 4px;
-  }
-  .hero p {
-    margin: 0;
-    color: var(--text-secondary);
-    font-size: 15px;
-  }
-
-  /* --- Siatka kolumn --- */
-  .board {
-    max-width: 1180px;
-    margin: 0 auto;
-    padding: 24px 24px 80px;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 20px;
-  }
-
   .column {
-    background: var(--card);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 16px;
+    background: var(--surface);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: 14px;
     display: flex;
     flex-direction: column;
-    min-height: 120px;
+    min-height: 100px;
+    transition: opacity 0.2s ease;
   }
+  .column.dimmed { display: none; }
 
   .column-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 2px 4px 12px;
+    gap: 9px;
+    padding: 0 2px 11px;
     border-bottom: 1px solid var(--divider);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
   }
 
   .favicon {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     border-radius: 6px;
     flex-shrink: 0;
-    background: #f0f0f2;
-  }
-
-  .column-header .dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
+    background: #eee;
   }
 
   .column-header h3 {
     margin: 0;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
     flex: 1;
     min-width: 0;
@@ -171,23 +309,25 @@
 
   .column-header .visit {
     font-size: 11px;
-    color: var(--text-secondary);
+    color: var(--text-tertiary);
     flex-shrink: 0;
   }
+  .column-header .visit:hover { color: var(--accent); }
 
   .item {
     display: flex;
     gap: 10px;
-    padding: 9px 4px;
-    border-radius: 10px;
+    padding: 8px 4px;
+    border-radius: 11px;
     transition: background 0.12s ease;
   }
-  .item:hover { background: #f5f5f7; }
+  .item:hover { background: rgba(118,118,128,0.08); }
+  .item.filtered-out { display: none; }
 
   .item-thumb {
-    width: 56px;
-    height: 56px;
-    border-radius: 10px;
+    width: 52px;
+    height: 52px;
+    border-radius: var(--radius-sm);
     object-fit: cover;
     flex-shrink: 0;
     background: #ececee;
@@ -196,30 +336,37 @@
   .item-body { min-width: 0; flex: 1; }
 
   .item-title {
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 500;
-    line-height: 1.35;
+    line-height: 1.34;
     display: -webkit-box;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  .item:hover .item-title { color: var(--accent); }
+  .item.visited .item-title { color: var(--text-tertiary); font-weight: 400; }
 
   .item-time {
-    margin-top: 4px;
-    font-size: 11.5px;
-    color: var(--text-secondary);
+    margin-top: 3px;
+    font-size: 11px;
+    color: var(--text-tertiary);
   }
 
   .empty-msg, .error-msg {
-    font-size: 12.5px;
-    color: var(--text-secondary);
+    font-size: 12px;
+    color: var(--text-tertiary);
     padding: 8px 4px;
+  }
+  .no-results {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-secondary);
+    font-size: 13.5px;
   }
 
   .skeleton {
-    background: linear-gradient(90deg, #eee 25%, #f5f5f5 37%, #eee 63%);
+    background: linear-gradient(90deg, #e9e9ec 25%, #f2f2f4 37%, #e9e9ec 63%);
     background-size: 400% 100%;
     animation: shimmer 1.4s ease infinite;
     border-radius: 8px;
@@ -231,48 +378,85 @@
 
   footer {
     text-align: center;
-    padding: 0 24px 48px;
-    color: var(--text-secondary);
-    font-size: 12px;
+    padding: 6px 20px 50px;
+    color: var(--text-tertiary);
+    font-size: 11.5px;
+  }
+
+  @media (max-width: 640px) {
+    .wordmark h1 { font-size: 16px; }
+    .search-wrap { max-width: 150px; }
+    .highlight-card { width: 240px; }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .skeleton { animation: none; }
+    .highlight-card, .item, .icon-btn svg { transition: none; }
   }
 </style>
 </head>
 <body>
 
-  <div class="titlebar">
-    <div class="titlebar-inner">
-      <div class="traffic-lights">
-        <span class="tl-red"></span>
-        <span class="tl-yellow"></span>
-        <span class="tl-green"></span>
+  <div class="control-bar">
+    <div class="control-row">
+      <div class="app-icon">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M4 6a2 2 0 0 1 2-2h7l5 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6z" fill="white" fill-opacity="0.92"/>
+          <path d="M13 4v4a1 1 0 0 0 1 1h4" stroke="#0A84FF" stroke-width="1.4" stroke-linejoin="round"/>
+          <path d="M7.5 12.5h5M7.5 15h7M7.5 17.5h4" stroke="#0A84FF" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
       </div>
-      <div class="title-group">
+      <div class="wordmark">
         <h1>Informacje ze świata technologii</h1>
-        <p class="subtitle" id="lastUpdated">Ładowanie…</p>
+        <p class="status" id="statusLine">Ładowanie…</p>
       </div>
-      <button class="refresh-btn" id="refreshBtn">Odśwież</button>
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="11" cy="11" r="7" stroke="#1D1D1F" stroke-width="2"/><path d="M21 21l-4.3-4.3" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="text" placeholder="Szukaj w newsach…" autocomplete="off" />
+      </div>
+      <button class="icon-btn" id="refreshBtn" title="Odśwież" aria-label="Odśwież">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="#1D1D1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </div>
   </div>
 
-  <div class="hero">
-    <h2>Twój dashboard</h2>
-    <p>Najnowsze newsy z ulubionych portali technologicznych i finansowych — w jednym miejscu.</p>
-  </div>
+  <div class="page">
+    <div id="highlightsSection">
+      <p class="section-label">Na czasie</p>
+      <div class="highlights" id="highlights"></div>
+    </div>
 
-  <div class="board" id="board">
-    <!-- kolumny renderowane przez JS -->
+    <div class="filters" id="filters"></div>
+
+    <div class="board" id="board"></div>
   </div>
 
   <footer>Dane pobierane z publicznych kanałów RSS. Kliknięcie w news przenosi do oryginalnego artykułu.</footer>
 
 <script>
   const board = document.getElementById("board");
-  const lastUpdated = document.getElementById("lastUpdated");
+  const highlightsEl = document.getElementById("highlights");
+  const highlightsSection = document.getElementById("highlightsSection");
+  const filtersEl = document.getElementById("filters");
+  const statusLine = document.getElementById("statusLine");
   const refreshBtn = document.getElementById("refreshBtn");
+  const searchInput = document.getElementById("searchInput");
+
+  let currentData = null;
+  let activeFilter = null; // null = wszystkie, albo source.id
+  let visitedSet = new Set();
+
+  try {
+    visitedSet = new Set(JSON.parse(localStorage.getItem("newsVisited") || "[]"));
+  } catch { visitedSet = new Set(); }
+
+  function markVisited(link) {
+    visitedSet.add(link);
+    try {
+      const arr = Array.from(visitedSet).slice(-400);
+      localStorage.setItem("newsVisited", JSON.stringify(arr));
+    } catch {}
+  }
 
   function timeAgo(iso) {
     if (!iso) return "";
@@ -293,20 +477,98 @@
     } catch { return ""; }
   }
 
+  function normalize(str) {
+    return (str || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+
   function renderSkeleton() {
     board.innerHTML = "";
+    filtersEl.innerHTML = "";
+    highlightsEl.innerHTML = "";
+    for (let i = 0; i < 6; i++) {
+      const h = document.createElement("div");
+      h.className = "highlight-card";
+      h.innerHTML = `<div class="skeleton" style="width:64px;height:64px;"></div>
+        <div style="flex:1;"><div class="skeleton" style="width:100%;height:12px;margin-bottom:6px;"></div><div class="skeleton" style="width:70%;height:12px;"></div></div>`;
+      highlightsEl.appendChild(h);
+    }
     for (let i = 0; i < 10; i++) {
       const col = document.createElement("div");
       col.className = "column";
       col.innerHTML = `
-        <div class="column-header"><div class="skeleton" style="width:100%;height:20px;"></div></div>
-        ${[1,2,3].map(() => `<div style="display:flex;gap:10px;padding:9px 4px;">
-          <div class="skeleton" style="width:56px;height:56px;"></div>
-          <div style="flex:1;"><div class="skeleton" style="width:100%;height:14px;margin-bottom:6px;"></div><div class="skeleton" style="width:60%;height:14px;"></div></div>
+        <div class="column-header"><div class="skeleton" style="width:100%;height:18px;"></div></div>
+        ${[1,2,3].map(() => `<div style="display:flex;gap:10px;padding:8px 4px;">
+          <div class="skeleton" style="width:52px;height:52px;"></div>
+          <div style="flex:1;"><div class="skeleton" style="width:100%;height:13px;margin-bottom:6px;"></div><div class="skeleton" style="width:55%;height:13px;"></div></div>
         </div>`).join("")}
       `;
       board.appendChild(col);
     }
+  }
+
+  function buildHighlights(data) {
+    const pool = [];
+    data.sources.forEach(source => {
+      (source.items || []).slice(0, 2).forEach(item => {
+        pool.push({ ...item, sourceName: source.name, sourceColor: source.color });
+      });
+    });
+    pool.sort((a, b) => {
+      if (!a.pubDate) return 1;
+      if (!b.pubDate) return -1;
+      return new Date(b.pubDate) - new Date(a.pubDate);
+    });
+    return pool.slice(0, 8);
+  }
+
+  function renderHighlights(data) {
+    const items = buildHighlights(data);
+    highlightsEl.innerHTML = "";
+    if (!items.length) {
+      highlightsSection.style.display = "none";
+      return;
+    }
+    highlightsSection.style.display = "";
+    items.forEach(item => {
+      const a = document.createElement("a");
+      a.className = "highlight-card" + (visitedSet.has(item.link) ? " visited" : "");
+      a.href = item.link;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.addEventListener("click", () => markVisited(item.link));
+      a.innerHTML = `
+        ${item.image ? `<img class="highlight-thumb" src="${item.image}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
+        <div class="highlight-body">
+          <div class="highlight-source"><span class="dot" style="background:${item.sourceColor}"></span>${item.sourceName}</div>
+          <div class="highlight-title">${item.title}</div>
+        </div>
+      `;
+      highlightsEl.appendChild(a);
+    });
+  }
+
+  function renderFilters(data) {
+    filtersEl.innerHTML = "";
+    const reset = document.createElement("div");
+    reset.className = "chip reset" + (activeFilter === null ? " active" : "");
+    reset.textContent = "Wszystkie";
+    reset.addEventListener("click", () => { activeFilter = null; applyFilters(); renderFilters(data); });
+    filtersEl.appendChild(reset);
+
+    data.sources.forEach(source => {
+      const chip = document.createElement("div");
+      chip.className = "chip" + (activeFilter === source.id ? " active" : "");
+      chip.innerHTML = `<span class="dot" style="background:${source.color}"></span>${source.name}`;
+      chip.addEventListener("click", () => {
+        activeFilter = activeFilter === source.id ? null : source.id;
+        applyFilters();
+        renderFilters(data);
+      });
+      filtersEl.appendChild(chip);
+    });
   }
 
   function renderBoard(data) {
@@ -314,12 +576,12 @@
     data.sources.forEach(source => {
       const col = document.createElement("div");
       col.className = "column";
+      col.dataset.sourceId = source.id;
 
       const header = document.createElement("div");
       header.className = "column-header";
       header.innerHTML = `
-        <img class="favicon" src="${faviconUrl(source.homepage)}" alt="" loading="lazy" />
-        <span class="dot" style="background:${source.color}"></span>
+        <img class="favicon" src="${faviconUrl(source.homepage)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'" />
         <h3>${source.name}</h3>
         <a class="visit" href="${source.homepage}" target="_blank" rel="noopener">Odwiedź</a>
       `;
@@ -335,10 +597,12 @@
       } else {
         source.items.forEach(item => {
           const a = document.createElement("a");
-          a.className = "item";
+          a.className = "item" + (visitedSet.has(item.link) ? " visited" : "");
+          a.dataset.title = normalize(item.title);
           a.href = item.link;
           a.target = "_blank";
           a.rel = "noopener";
+          a.addEventListener("click", () => markVisited(item.link));
           a.innerHTML = `
             ${item.image ? `<img class="item-thumb" src="${item.image}" alt="" loading="lazy" onerror="this.remove()" />` : ""}
             <div class="item-body">
@@ -354,25 +618,65 @@
     });
   }
 
+  function applyFilters() {
+    const query = normalize(searchInput.value.trim());
+    const columns = board.querySelectorAll(".column");
+    let anyVisible = false;
+
+    columns.forEach(col => {
+      const sourceMatches = activeFilter === null || col.dataset.sourceId === activeFilter;
+      let hasVisibleItem = false;
+
+      col.querySelectorAll(".item").forEach(item => {
+        const matchesQuery = !query || item.dataset.title.includes(query);
+        const show = sourceMatches && matchesQuery;
+        item.classList.toggle("filtered-out", !show);
+        if (show) hasVisibleItem = true;
+      });
+
+      const hasNoItemsAtAll = !col.querySelector(".item");
+      const show = sourceMatches && (hasVisibleItem || hasNoItemsAtAll);
+      col.classList.toggle("dimmed", !show);
+      if (show) anyVisible = true;
+    });
+
+    let noResults = board.querySelector(".no-results");
+    if (!anyVisible) {
+      if (!noResults) {
+        noResults = document.createElement("div");
+        noResults.className = "no-results";
+        noResults.textContent = "Brak wyników dla podanych kryteriów.";
+        board.appendChild(noResults);
+      }
+    } else if (noResults) {
+      noResults.remove();
+    }
+  }
+
   async function loadNews() {
     refreshBtn.disabled = true;
-    refreshBtn.textContent = "Ładowanie…";
+    refreshBtn.classList.add("spinning");
     renderSkeleton();
     try {
       const res = await fetch("/api/news");
       const data = await res.json();
+      currentData = data;
+      renderHighlights(data);
+      renderFilters(data);
       renderBoard(data);
-      lastUpdated.textContent = "Zaktualizowano " + timeAgo(data.generatedAt);
+      applyFilters();
+      statusLine.textContent = "Zaktualizowano " + timeAgo(data.generatedAt);
     } catch (err) {
-      lastUpdated.textContent = "Nie udało się załadować newsów.";
+      statusLine.textContent = "Nie udało się załadować newsów.";
       board.innerHTML = `<div class="error-msg" style="grid-column:1/-1;">Wystąpił błąd podczas ładowania danych. Spróbuj odświeżyć stronę.</div>`;
     } finally {
       refreshBtn.disabled = false;
-      refreshBtn.textContent = "Odśwież";
+      refreshBtn.classList.remove("spinning");
     }
   }
 
   refreshBtn.addEventListener("click", loadNews);
+  searchInput.addEventListener("input", () => { if (currentData) applyFilters(); });
   loadNews();
 </script>
 </body>
